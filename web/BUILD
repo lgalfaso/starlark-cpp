@@ -5,6 +5,8 @@ load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
 
 package(default_visibility = ["//visibility:public"])
 
+_NO_COVERAGE = ["no-coverage"]
+
 _WASM_LINKOPTS = [
     "-sMODULARIZE=1",
     "-sEXPORT_NAME=createStarlarkModule",
@@ -19,6 +21,7 @@ cc_binary(
     name = "starlark_wasm",
     srcs = ["starlark_wasm_api.cpp"],
     linkopts = _WASM_LINKOPTS,
+    tags = _NO_COVERAGE,
     target_compatible_with = [
         "@platforms//cpu:wasm32",
     ],
@@ -32,16 +35,19 @@ cc_binary(
 wasm_cc_binary(
     name = "starlark_wasm_pkg",
     cc_target = ":starlark_wasm",
+    tags = _NO_COVERAGE,
 )
 
 # Build this (or //web:dist), not //web:starlark_wasm — the cc_binary is Emscripten-only.
 alias(
     name = "wasm",
     actual = ":starlark_wasm_pkg",
+    tags = _NO_COVERAGE,
 )
 
 genrule(
     name = "dist",
+    tags = _NO_COVERAGE,
     srcs = [
         "index.html",
         "playground.js",
