@@ -363,7 +363,7 @@
     },
     "@@emsdk+//:emscripten_deps.bzl%emscripten_deps": {
       "general": {
-        "bzlTransitiveDigest": "m6c9v0ycBbv/uUl54uu98jdaJKYN3W+P25ltLcCzhKg=",
+        "bzlTransitiveDigest": "tHQZ7EzFnfCNXj/YH+F7vQibjJnVJvk+7dinY1FqkLM=",
         "usagesDigest": "fCYNXBn21/nxp80gcP+pKtvN2GaOsERo0vBjtsGjrI0=",
         "recordedInputs": [
           "REPO_MAPPING:bazel_features+,bazel_features_globals bazel_features++version_extension+bazel_features_globals",
