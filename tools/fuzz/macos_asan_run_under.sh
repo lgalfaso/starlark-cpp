@@ -4,47 +4,16 @@
 # launchers often run with cwd under *.runfiles/_main, so link bazel-out there.
 set -euo pipefail
 
-if [[ "$(uname -s)" != Darwin ]]; then
-  exec "$@"
+_runfiles_dir="${RUNFILES_DIR:-${TEST_SRCDIR:-}}"
+_env_script=""
+if [[ -n "${_runfiles_dir}" ]]; then
+  _env_script="$(find "${_runfiles_dir}" -path '*/tools/fuzz/macos_asan_env.sh' 2>/dev/null | head -1)"
 fi
-
-runfiles="${RUNFILES_DIR:-${TEST_SRCDIR:-}}"
-dylib=""
-bazel_out=""
-candidate=""
-dir=""
-
-if [[ -n "${runfiles}" ]]; then
-  dylib="$(find "${runfiles}" -name libclang_rt.asan_osx_dynamic.dylib 2>/dev/null | head -1)"
+if [[ -z "${_env_script}" ]]; then
+  _env_script="$(cd "$(dirname "$0")" && pwd)/macos_asan_env.sh"
 fi
-
-if [[ -z "${dylib}" ]]; then
-  for dir in "${BUILD_WORKSPACE_DIRECTORY:+${BUILD_WORKSPACE_DIRECTORY}/bazel-out}" \
-             "${TEST_SRCDIR:-}" \
-             "${RUNFILES_DIR:-}" \
-             "$(pwd)"; do
-    [[ -z "${dir}" || ! -d "${dir}" ]] && continue
-    candidate="${dir}"
-    while [[ "${candidate}" != "/" ]]; do
-      if [[ "$(basename "${candidate}")" == "bazel-out" && -d "${candidate}" ]]; then
-        bazel_out="${candidate}"
-        break 2
-      fi
-      candidate="$(dirname "${candidate}")"
-    done
-  done
-
-  if [[ -n "${bazel_out}" ]]; then
-    if [[ ! -e "./bazel-out" ]]; then
-      ln -s "${bazel_out}" "./bazel-out"
-    fi
-    dylib="$(find "${bazel_out}" -name libclang_rt.asan_osx_dynamic.dylib \
-      -path '*/toolchain/*_cc_toolchain_resource_directory/*' 2>/dev/null | head -1)"
-  fi
-fi
-
-if [[ -n "${dylib}" ]]; then
-  export DYLD_LIBRARY_PATH="${dylib%/*}${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}"
-fi
+# shellcheck source=/dev/null
+source "${_env_script}"
+setup_asan_test_runtime
 
 exec "$@"

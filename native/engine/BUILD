@@ -56,6 +56,8 @@ cc_test(
 cc_test(
     name = "orc_engine_write_back_test",
     srcs = ["orc_engine_write_back_test.cpp"],
+    # LLVM's legacy pass manager leaves allocations that outlive llvm_shutdown().
+    env = {"ASAN_OPTIONS": "detect_leaks=0:debug=true:print_full_thread_history=true"},
     tags = ["no-sandbox"],
     deps = [
         ":orc_engine",

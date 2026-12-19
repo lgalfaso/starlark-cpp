@@ -112,7 +112,7 @@ bazel run --config=asan-libfuzzer -c opt //native/runner:native_fuzz_test_run
 
 See `differential/README.md` for long-running differential fuzz (`fuzz_test_run`) and `differential_check`.
 
-Address-sanitizer builds use `--config=asan` (enables hermetic compiler-rt via `@llvm//config:asan`).
+Address-sanitizer builds use `--config=asan` (enables hermetic compiler-rt via `@llvm//config:asan`, LeakSanitizer via `detect_leaks=1`, and on macOS a `run_under` helper for the ASan dylib). Example: `bazel test --config=asan //...`.
 
 ## Benchmarks
 

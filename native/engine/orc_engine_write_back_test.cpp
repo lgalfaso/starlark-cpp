@@ -7,6 +7,7 @@
 #include "gtest/gtest.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
+#include "llvm/Support/ManagedStatic.h"
 #include "native/engine/orc_engine.hpp"
 #include "native/ir/llvm_ir_generator.hpp"
 #include "vm/module_metadata.hpp"
@@ -34,6 +35,14 @@ irgen_options make_test_options(starlark::bytecode::Program& program, uint64_t c
       .metadata = &metadata_storage,
   };
 }
+
+class LlvmShutdownEnvironment : public ::testing::Environment {
+ public:
+  void TearDown() override { llvm::llvm_shutdown(); }
+};
+
+[[maybe_unused]] const bool kRegisterLlvmShutdown =
+    ::testing::AddGlobalTestEnvironment(new LlvmShutdownEnvironment) != nullptr;
 
 }  // namespace
 

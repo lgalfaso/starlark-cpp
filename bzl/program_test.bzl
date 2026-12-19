@@ -23,7 +23,10 @@ def program_test(name, program, args = [], data = [], size = None, **kwargs):
         "name": name,
         "srcs": [_RUNNER],
         "args": ["$(rootpath " + program + ")"] + args,
-        "data": data + [program],
+        "data": data + [
+            program,
+            "//tools/fuzz:macos_asan_env",
+        ],
     }
     if size != None:
         attrs["size"] = size

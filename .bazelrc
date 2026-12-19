@@ -18,7 +18,9 @@ build:asan --copt -O1
 build:asan --copt -g
 build:asan --copt -fno-omit-frame-pointer
 build:asan --linkopt -fsanitize=address
-common:asan --test_env=ASAN_OPTIONS=debug=true:print_full_thread_history=true
+run:asan --run_under=//tools/fuzz:macos_asan_run_under
+test:asan --run_under=//tools/fuzz:macos_asan_run_under
+common:asan --test_env=ASAN_OPTIONS=detect_leaks=1:debug=true:print_full_thread_history=true
 
 import %workspace%/rules_fuzzer.bazelrc
 
