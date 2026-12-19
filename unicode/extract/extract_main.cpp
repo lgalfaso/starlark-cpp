@@ -648,7 +648,7 @@ void print_word_break(std::ostream& output,
   ostream_write(output, std::format("  static constexpr cnt::flat_map<std::pair<char32_t, char32_t>, word_break_type, {}> all_word_break = {{", word_break.size()));
   int pos = 0;
   for (const auto& entry : word_break) {
-    if (pos % 6 == 0) {
+    if (pos % 4 == 0) {
       ostream_write(output, "\n   ");
     }
     ostream_write(output, std::format(" {{{{0x{:05X}, 0x{:05X}}}, word_break_type::k{}}},",
