@@ -783,17 +783,13 @@ void starlark_obj_rt_get_iterator(native_exec_context* exec, context* ctx, error
     fail_exec_on_runtime_error(exec, err);
     return;
   }
-  exec->frame_chain.back()->iterators.push_back(it);
+  exec->iterator_stack.push_back(it);
 }
 void* starlark_obj_rt_exec_frame_back_iterator(native_exec_context* exec) {
-  if (exec == nullptr || exec->frame_chain.depth == 0) {
+  if (exec == nullptr || exec->iterator_stack.empty()) {
     return nullptr;
   }
-  auto* frame = exec->frame_chain.back();
-  if (frame == nullptr || frame->iterators.empty()) {
-    return nullptr;
-  }
-  return frame->iterators.back();
+  return exec->iterator_stack.back();
 }
 bool starlark_obj_rt_iterator_has_next(void* iterator) {
   auto* it = static_cast<starlark::runtime::starlark_iterator*>(iterator);
@@ -823,11 +819,14 @@ bool starlark_obj_rt_iterator_next_ext(void* iterator) {
   return false;
 }
 void starlark_obj_rt_end_iterator(native_exec_context* exec) {
-  auto* it = exec->frame_chain.back()->iterators.back();
+  if (exec == nullptr || exec->iterator_stack.empty()) {
+    return;
+  }
+  auto* it = exec->iterator_stack.back();
   if (it != nullptr) {
     it->end_iterator();
   }
-  exec->frame_chain.back()->iterators.pop_back();
+  exec->iterator_stack.pop_back();
 }
 
 void starlark_obj_rt_make_tuple(native_exec_context* exec, int32_t count, context* ctx) {

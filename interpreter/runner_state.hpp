@@ -43,6 +43,7 @@ struct runner_state {
   // Doing so would prevent the copying of a std::vector during a call. Given that there is a chance that recursion will be allowed,
   // this is kept as is. If at a future point in time this were to change, and recursion were never be allowed, then this can be revisited.
   std::vector<std::vector<starlark::vm::frame*>> frame_stacks;
+  std::vector<starlark::runtime::starlark_iterator*> iterator_stack;
   std::vector<call_stack_entry> call_stack;
   std::vector<program_info> current_program_stack;
   int block_ptr = 0;

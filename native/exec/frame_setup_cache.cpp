@@ -67,7 +67,6 @@ frame* acquire_function_frame(native_exec_context& exec, starlark::runtime::cont
       if (!pool.empty()) {
         frame* reused = pool.back();
         pool.pop_back();
-        reused->iterators.clear();
         reused->pinned_for_closure = false;
         std::fill(reused->elements.begin(), reused->elements.end(), nullptr);
         return reused;
@@ -89,7 +88,6 @@ void recycle_top_function_frame(native_exec_context& exec) {
   if (exec.frame_pool_by_slot_count.size() <= slot_count) {
     exec.frame_pool_by_slot_count.resize(slot_count + 1);
   }
-  frm->iterators.clear();
   exec.frame_pool_by_slot_count[slot_count].push_back(frm);
 }
 

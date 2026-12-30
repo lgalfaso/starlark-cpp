@@ -66,6 +66,7 @@ void module_runtime_state::prepare_rerun() {
   if (exec_context != nullptr) {
     exec_context->eval_stack.clear();
     exec_context->frame_chain.clear();
+    exec_context->iterator_stack.clear();
     exec_context->module_result_frame = nullptr;
     exec_context->failed = false;
     exec_context->ctx = nullptr;
@@ -89,6 +90,7 @@ void native_exec_context::reset(module_runtime_state* state,
   eval_stack.clear();
   bind_frame_chain(this);
   frame_chain.clear();
+  iterator_stack.clear();
   for (auto* frame : closure_frames) {
     native_frame_chain_push(this, frame);
   }

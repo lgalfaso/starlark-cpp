@@ -771,15 +771,13 @@ frame* run_program(
         break;
       }
       case OpCode::kGetIterator:
-        assert(!state.frame_stacks.back().empty());
         assert(!stack.empty());
-        state.frame_stacks.back().back()->iterators.push_back(stack.back()->get_iterator(true, ctx, error_callback));
+        state.iterator_stack.push_back(stack.back()->get_iterator(true, ctx, error_callback));
         stack.pop_back();
         break;
       case OpCode::kForIterator: {
-        assert(!state.frame_stacks.back().empty());
-        assert(!state.frame_stacks.back().back()->iterators.empty());
-        auto* it = state.frame_stacks.back().back()->iterators.back();
+        assert(!state.iterator_stack.empty());
+        auto* it = state.iterator_stack.back();
         if (it->has_next()) {
           stack.push_back(it->next());
         } else {
@@ -788,9 +786,8 @@ frame* run_program(
         break;
       }
       case OpCode::kForIteratorExt: {
-        assert(!state.frame_stacks.back().empty());
-        assert(!state.frame_stacks.back().back()->iterators.empty());
-        auto* it = state.frame_stacks.back().back()->iterators.back();
+        assert(!state.iterator_stack.empty());
+        auto* it = state.iterator_stack.back();
         if (it->has_next()) {
           it->next_ext();
         } else {
@@ -799,10 +796,9 @@ frame* run_program(
         break;
       }
       case OpCode::kEndIterator:
-        assert(!state.frame_stacks.back().empty());
-        assert(!state.frame_stacks.back().back()->iterators.empty());
-        state.frame_stacks.back().back()->iterators.back()->end_iterator();
-        state.frame_stacks.back().back()->iterators.pop_back();
+        assert(!state.iterator_stack.empty());
+        state.iterator_stack.back()->end_iterator();
+        state.iterator_stack.pop_back();
         break;
       case OpCode::kGoto:
         state.instruction_ptr += op_code.goto_().address_delta() - 1;

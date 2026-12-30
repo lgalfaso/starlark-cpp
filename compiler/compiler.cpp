@@ -145,7 +145,10 @@ class bytecode_generator : public ast_listener_base {
   std::vector<std::vector<uint64_t>> for_statement_op_continue;
   std::vector<std::vector<uint64_t>> for_statement_op_break;
   std::vector<std::vector<uint64_t>> comprehension_comp_clause;
+  int open_iterators_ = 0;
+  std::vector<int> open_iterators_stack_;
 
+  void emit_end_open_iterators_for_return();
   void fix_comp_clause(const RepeatedPtrField<CompClause>& clauses);
   void mid_def_or_lambda_expression(std::string_view fn_name, const RepeatedPtrField<Parameter>* params);
   void exit_def_or_lambda_expression(const RepeatedPtrField<Parameter>* params);
@@ -942,6 +945,7 @@ void bytecode_generator::mid_for_clause(const ForClause* for_clause) {
   *get_it_op_code->mutable_sh()->mutable_end() = for_clause->in().pif().end();
   comprehension_comp_clause.back().push_back(block().op_code_size());
   mutable_block()->add_op_code()->mutable_for_iterator();
+  ++open_iterators_;
 }
 
 void bytecode_generator::exit_if_clause(const IfClause* if_clause) {
@@ -987,6 +991,7 @@ void bytecode_generator::mid_for_statement(const ForStmt* for_statement) {
     *get_it_op_code->mutable_sh()->mutable_highlight_end() = for_statement->expression().pif().end();
     *get_it_op_code->mutable_sh()->mutable_end() = for_statement->expression().pif().end();
     mutable_block()->add_op_code()->mutable_for_iterator();
+    ++open_iterators_;
   }
 }
 
@@ -996,6 +1001,7 @@ void bytecode_generator::exit_for_statement(const ForStmt* for_statement) {
   mutable_block()->add_op_code()->mutable_goto_()->set_address_delta(begin_address - op_code_size);
   mutable_block()->mutable_op_code(begin_address)->mutable_for_iterator()->set_address_delta(op_code_size + 1 - begin_address);
   mutable_block()->add_op_code()->mutable_end_iterator();
+  --open_iterators_;
 
   // Fix `break` and `continue` statements.
   for (auto i : for_statement_op_break.back()) {
@@ -1123,7 +1129,15 @@ void bytecode_generator::enter_argument(const Argument* argument) {
   }
 }
 
+void bytecode_generator::emit_end_open_iterators_for_return() {
+  for (int i = 0; i < open_iterators_; ++i) {
+    mutable_block()->add_op_code()->mutable_end_iterator();
+  }
+}
+
 void bytecode_generator::exit_return_statement(const ReturnStmt* return_statement) {
+  (void)return_statement;
+  emit_end_open_iterators_for_return();
   mutable_block()->add_op_code()->mutable_return_();
 }
 
@@ -1137,6 +1151,7 @@ void bytecode_generator::mid_lambda_expression(const LambdaExpr* lambda_expressi
 }
 
 void bytecode_generator::exit_lambda_expression(const LambdaExpr* lambda_expression) {
+  emit_end_open_iterators_for_return();
   mutable_block()->add_op_code()->mutable_return_();
   exit_def_or_lambda_expression(&lambda_expression->parameter());
 }
@@ -1154,6 +1169,7 @@ void bytecode_generator::exit_def_statement(const DefStmt* def_statement) {
   if (block().op_code().empty() ||
       !block().op_code().rbegin()->has_return_()) {
     mutable_block()->add_op_code()->mutable_const_none();
+    emit_end_open_iterators_for_return();
     mutable_block()->add_op_code()->mutable_return_();
   }
   exit_def_or_lambda_expression(&def_statement->parameter());
@@ -1201,6 +1217,8 @@ void bytecode_generator::mid_def_or_lambda_expression(std::string_view fn_name, 
   make_function->set_entrypoint(block_for_function);
   blocks.push_back(block_for_function);
   output.add_block();
+  open_iterators_stack_.push_back(open_iterators_);
+  open_iterators_ = 0;
   auto* function_signature = mutable_block()->mutable_function_signature();
   function_signature->set_fn_name(fn_name);
   function_signature->set_has_star_argument(has_star_argument);
@@ -1219,7 +1237,10 @@ void bytecode_generator::mid_def_or_lambda_expression(std::string_view fn_name, 
 }
 
 void bytecode_generator::exit_def_or_lambda_expression(const RepeatedPtrField<Parameter>* params) {
+  (void)params;
   blocks.pop_back();
+  open_iterators_ = open_iterators_stack_.back();
+  open_iterators_stack_.pop_back();
 }
 
 void bytecode_generator::fix_comp_clause(const RepeatedPtrField<CompClause>& clauses) {
@@ -1233,6 +1254,7 @@ void bytecode_generator::fix_comp_clause(const RepeatedPtrField<CompClause>& cla
       mutable_block()->add_op_code()->mutable_goto_()->set_address_delta(begin_address - op_pos);
       mutable_block()->mutable_op_code(begin_address)->mutable_for_iterator()->set_address_delta(block().op_code_size() - begin_address);
       mutable_block()->add_op_code()->mutable_end_iterator();
+      --open_iterators_;
     } else {
       auto op_pos = comprehension_comp_clause.back()[clauses_count - clause_pos - 1];
       mutable_block()->mutable_op_code(op_pos)

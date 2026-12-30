@@ -1,0 +1,56 @@
+block {
+  op_code { create_frame { block_type: PREDECLARED_BLOCK symbol: "len" } }                     #  0
+  op_code { create_frame { block_type: MODULE_BLOCK symbol: "early" symbol: "mutate_after" } } #  1
+  op_code { create_frame { block_type: FILE_BLOCK } }                                          #  2
+  op_code { make_function { entrypoint: 1 default_values_count: 0 } }                          #  3
+  op_code { store { frame: 1 pos_in_frame: 0 } }                                               #  4
+  op_code { make_function { entrypoint: 2 default_values_count: 0 } }                          #  5
+  op_code { store { frame: 1 pos_in_frame: 1 } }                                               #  6
+  op_code { pop_frame { } }                                                                    #  7
+  op_code { pop_frame { } }                                                                    #  8
+  op_code { pop_frame { } }                                                                    #  9
+  op_code { end { } }                                                                          # 10
+}
+block {
+  op_code { create_frame { block_type: FUNCTION_BLOCK symbol: "x" symbol: "xs" } }                                                                                                                                     #  0
+  op_code { load { frame: 0 pos_in_frame: 1 } sh { start { row: 2 column: 12 pos: 26 } highlight_start { row: 2 column: 12 pos: 26 } highlight_end { row: 2 column: 14 pos: 28 } end { row: 2 column: 14 pos: 28 } } } #  1
+  op_code { get_iterator { } sh { start { row: 2 column: 3 pos: 17 } highlight_start { row: 2 column: 12 pos: 26 } highlight_end { row: 2 column: 14 pos: 28 } end { row: 2 column: 14 pos: 28 } } }                   #  2
+  op_code { for_iterator { address_delta: 11 } }                                                                                                                                                                       #  3
+  op_code { store { frame: 0 pos_in_frame: 0 } }                                                                                                                                                                       #  4
+  op_code { load { frame: 0 pos_in_frame: 0 } sh { start { row: 3 column: 8 pos: 37 } highlight_start { row: 3 column: 8 pos: 37 } highlight_end { row: 3 column: 9 pos: 38 } end { row: 3 column: 9 pos: 38 } } }     #  5
+  op_code { const_int { value: 2 } }                                                                                                                                                                                   #  6
+  op_code { binary_equals_equals { } sh { start { row: 3 column: 10 pos: 39 } highlight_start { row: 3 column: 10 pos: 39 } highlight_end { row: 3 column: 12 pos: 41 } end { row: 3 column: 12 pos: 41 } } }          #  7
+  op_code { jump_if_false { address_delta: 5 } }                                                                                                                                                                       #  8
+  op_code { load { frame: 0 pos_in_frame: 0 } sh { start { row: 4 column: 14 pos: 58 } highlight_start { row: 4 column: 14 pos: 58 } highlight_end { row: 4 column: 15 pos: 59 } end { row: 4 column: 15 pos: 59 } } } #  9
+  op_code { end_iterator { } }                                                                                                                                                                                         # 10
+  op_code { return { } }                                                                                                                                                                                               # 11
+  op_code { goto { address_delta: 1 } }                                                                                                                                                                                # 12
+  op_code { goto { address_delta: -10 } }                                                                                                                                                                              # 13
+  op_code { end_iterator { } }                                                                                                                                                                                         # 14
+  op_code { const_int { value: 1 } }                                                                                                                                                                                   # 15
+  op_code { unary_minus { } sh { start { row: 5 column: 10 pos: 69 } highlight_start { row: 5 column: 11 pos: 70 } highlight_end { row: 5 column: 12 pos: 71 } end { row: 5 column: 12 pos: 71 } } }                   # 16
+  op_code { return { } }                                                                                                                                                                                               # 17
+  function_signature { param { name: "xs" pos { frame: 0 pos_in_frame: 1 } default_initialization: false } has_star_argument: false has_star_star_argument: false keyword_only_parameter_count: 0 fn_name: "early" }
+}
+block {
+  op_code { create_frame { block_type: FUNCTION_BLOCK symbol: "_" symbol: "a" symbol: "xs" } }                                                                                                                                    #  0
+  op_code { make_list { reserve_size: 1 } }                                                                                                                                                                                       #  1
+  op_code { const_int { value: 0 } }                                                                                                                                                                                              #  2
+  op_code { add_to_list { number_of_elements: 1 } }                                                                                                                                                                               #  3
+  op_code { store { frame: 0 pos_in_frame: 1 } }                                                                                                                                                                                  #  4
+  op_code { load { frame: 0 pos_in_frame: 2 } sh { start { row: 9 column: 12 pos: 116 } highlight_start { row: 9 column: 12 pos: 116 } highlight_end { row: 9 column: 14 pos: 118 } end { row: 9 column: 14 pos: 118 } } }        #  5
+  op_code { get_iterator { } sh { start { row: 9 column: 3 pos: 107 } highlight_start { row: 9 column: 12 pos: 116 } highlight_end { row: 9 column: 14 pos: 118 } end { row: 9 column: 14 pos: 118 } } }                          #  6
+  op_code { for_iterator_ext { address_delta: 2 } }                                                                                                                                                                               #  7
+  op_code { goto { address_delta: -1 } }                                                                                                                                                                                          #  8
+  op_code { end_iterator { } }                                                                                                                                                                                                    #  9
+  op_code { load { frame: 0 pos_in_frame: 1 } sh { start { row: 11 column: 3 pos: 131 } highlight_start { row: 11 column: 3 pos: 131 } highlight_end { row: 11 column: 4 pos: 132 } end { row: 11 column: 4 pos: 132 } } }        # 10
+  op_code { const_int { value: 1 } }                                                                                                                                                                                              # 11
+  op_code { sh { start { row: 11 column: 3 pos: 131 } highlight_start { row: 11 column: 11 pos: 139 } highlight_end { row: 11 column: 14 pos: 142 } end { row: 11 column: 14 pos: 142 } } call_method_pos1 { member: "append" } } # 12
+  op_code { pop { } }                                                                                                                                                                                                             # 13
+  op_code { load { frame: 3 pos_in_frame: 0 } sh { start { row: 12 column: 10 pos: 152 } highlight_start { row: 12 column: 10 pos: 152 } highlight_end { row: 12 column: 13 pos: 155 } end { row: 12 column: 13 pos: 155 } } }    # 14
+  op_code { load { frame: 0 pos_in_frame: 1 } sh { start { row: 12 column: 14 pos: 156 } highlight_start { row: 12 column: 14 pos: 156 } highlight_end { row: 12 column: 15 pos: 157 } end { row: 12 column: 15 pos: 157 } } }    # 15
+  op_code { sh { start { row: 12 column: 10 pos: 152 } highlight_start { row: 12 column: 13 pos: 155 } highlight_end { row: 12 column: 16 pos: 158 } end { row: 12 column: 16 pos: 158 } } call_pos1 { } }                        # 16
+  op_code { return { } }                                                                                                                                                                                                          # 17
+  function_signature { param { name: "xs" pos { frame: 0 pos_in_frame: 2 } default_initialization: false } has_star_argument: false has_star_star_argument: false keyword_only_parameter_count: 0 fn_name: "mutate_after" }
+}
+max_eval_stack_depth: 3

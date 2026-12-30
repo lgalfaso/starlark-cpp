@@ -26,6 +26,7 @@ struct native_exec_context {
 
   jit_value_stack eval_stack;
   jit_frame_chain frame_chain;
+  std::vector<starlark::runtime::starlark_iterator*> iterator_stack;
   std::vector<starlark::vm::frame*> frame_buffer;
   std::vector<std::vector<starlark::vm::frame*>> frame_pool_by_slot_count;
   starlark::vm::frame* module_result_frame = nullptr;
