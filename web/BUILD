@@ -2,6 +2,7 @@
 
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@emsdk//emscripten_toolchain:wasm_rules.bzl", "wasm_cc_binary")
+load("//web:dist.bzl", "web_playground_dist")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -45,32 +46,11 @@ alias(
     tags = _NO_COVERAGE,
 )
 
-genrule(
+web_playground_dist(
     name = "dist",
     tags = _NO_COVERAGE,
-    srcs = [
-        "index.html",
-        "playground.js",
-        "playground.css",
-        ":starlark_wasm_pkg",
-    ],
-    outs = [
-        "dist/index.html",
-        "dist/playground.js",
-        "dist/playground.css",
-        "dist/starlark_wasm.js",
-        "dist/starlark_wasm.wasm",
-    ],
-    cmd = """
-mkdir -p $$(dirname $(location dist/index.html))
-cp $(location index.html) $(location dist/index.html)
-cp $(location playground.js) $(location dist/playground.js)
-cp $(location playground.css) $(location dist/playground.css)
-for f in $(locations :starlark_wasm_pkg); do
-  case "$$f" in
-    *starlark_wasm.js) cp "$$f" $(location dist/starlark_wasm.js) ;;
-    *starlark_wasm.wasm) cp "$$f" $(location dist/starlark_wasm.wasm) ;;
-  esac
-done
-""",
+    index_html = "index.html",
+    playground_js = "playground.js",
+    playground_css = "playground.css",
+    wasm_pkg = ":starlark_wasm_pkg",
 )
