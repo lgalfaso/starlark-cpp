@@ -1,4 +1,4 @@
-# Copyright 2026 Lucas Mirelmann
+# Copyright 2027 Lucas Mirelmann
 
 """Assemble the static web playground under dist/."""
 
